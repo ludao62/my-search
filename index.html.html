@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>沐风的专属搜索引擎</title>
+  <style>
+    :root {
+      --bg-color: #f9f9f9;
+      --text-color: #333;
+      --box-color: #fff;
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      --button-color: #555;
+      --button-hover: #333;
+    }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      transition: all 0.3s ease;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 15px; /* 增加标题与时间的距离 */
+      opacity: 0;
+      animation: fadeIn 1.5s forwards;
+    }
+    .datetime {
+      font-size: 18px;
+      color: #888;
+      margin-bottom: 25px; /* 时间与倒数提示的距离 */
+      opacity: 0;
+      animation: fadeIn 1.5s forwards 0.3s;
+      transition: all 0.5s linear;
+    }
+    .tip {
+      font-size: 16px;
+      color: #aaa;
+      opacity: 0.8; /* 低调一点 */
+      margin-bottom: 35px; /* 与搜索框的距离 */
+      animation: fadeIn 1.5s forwards 0.6s;
+    }
+    .search-box {
+      background: var(--box-color);
+      box-shadow: 0 4px 10px var(--shadow-color);
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      width: 350px;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: slideUp 1s forwards 0.5s;
+    }
+    input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px; /* 调小字体 */
+      color: #bbb;     /* 字体颜色更低调 */
+      padding: 10px;
+      border-radius: 25px;
+      background: transparent;
+      transition: box-shadow 0.3s;
+    }
+    input:focus {
+      box-shadow: 0 0 8px var(--shadow-color);
+    }
+    button {
+      margin-left: 10px;
+      padding: 8px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 20px;
+      background-color: var(--button-color);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s;
+    }
+    button:hover {
+      background-color: var(--button-hover);
+      transform: scale(1.05);
+    }
+    .toggle-mode {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 5px 10px;
+      font-size: 14px;
+      border-radius: 20px;
+      background: var(--button-color);
+      color: white;
+      cursor: pointer;
+      opacity: 0;
+      animation: fadeIn 1.5s forwards 1s;
+    }
+    .dark {
+      --bg-color: #1e1e1e;
+      --text-color: #f9f9f9;
+      --box-color: #2c2c2c;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --button-color: #777;
+      --button-hover: #aaa;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>埋骨何须桑梓地 人生无处不青山</h1>
+  <div class="datetime" id="datetime"></div>
+  <div class="tip" id="tip"></div>
+  <div class="search-box">
+    <input type="text" id="query" placeholder="">
+    <button onclick="search()">搜索</button>
+  </div>
+  <div class="toggle-mode" onclick="toggleMode()">切换模式</div>
+
+  <script>
+    const input = document.getElementById('query');
+    const datetimeElement = document.getElementById('datetime');
+    const tipElement = document.getElementById('tip');
+
+    const phrases = [
+      "天气真好",
+      "喝水宝宝",
+      "今天也要加油鸭",
+      "不许偷偷想我",
+      "思念如白马，自别离，未停蹄",
+      "我望着月亮，却只看到你",
+      "想吃拼好饭",
+      "我是天空的一片云，偶尔投影在你的波心",
+      "阳光刚刚好",
+      "宝宝想查什么？"
+    ];
+
+    function setRandomPlaceholder() {
+      const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+      input.placeholder = randomPhrase;
+    }
+    setRandomPlaceholder();
+
+    function updateDateTime() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2,'0');
+      const day = String(now.getDate()).padStart(2,'0');
+      const weekdayNames = ["日","一","二","三","四","五","六"];
+      const weekday = weekdayNames[now.getDay()];
+      const hours = String(now.getHours()).padStart(2,'0');
+      const minutes = String(now.getMinutes()).padStart(2,'0');
+      const seconds = String(now.getSeconds()).padStart(2,'0');
+      datetimeElement.textContent = `${year}年${month}月${day}日 星期${weekday} ${hours}:${minutes}:${seconds}`;
+
+      // 距离生日天数
+      const birthday = new Date(now.getFullYear(), 0, 2);
+      if (now > birthday) birthday.setFullYear(now.getFullYear()+1);
+      const diffDays = Math.ceil((birthday - now) / (1000*60*60*24));
+      tipElement.textContent = `距离馨宝的生日还有 ${diffDays} 天`;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    input.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') search();
+    });
+
+    function search() {
+      const query = input.value.trim();
+      if (query) {
+        window.location.href = `https://www.baidu.com/s?wd=${encodeURIComponent(query)}`;
+      }
+    }
+
+    function toggleMode() {
+      document.body.classList.toggle('dark');
+    }
+  </script>
+</body>
+</html>
